@@ -17,58 +17,58 @@ document.addEventListener("DOMContentLoaded", () => {
   // The closing page stays on screen after its duration.
   // ================================================================
   const TIMING = {
-    cover: 4,
+    cover: 3,
     pages: [
-      { duration: 14, blocks: [
-        {name:"Arabic Bismillah",at:0.3},
-        {name:"Bismillah translation",at:1.1},
-        {name:"Upper divider",at:2.0},
-        {name:"Quran verse, translation and citation",at:2.8},
-        {name:"Lower divider",at:8.8},
-        {name:"Formal invitation paragraph",at:9.6}
+      { duration: 18, blocks: [
+        {name:"Arabic Bismillah",at:1.5},
+        {name:"Bismillah translation",at:3.5},
+        {name:"Upper divider",at:5.0},
+        {name:"Quran verse, translation and citation",at:6.5,parts:[{selector:".arabic-ayah",at:6.5},{selector:".english-ayah",at:9.0},{selector:"cite",at:11.5}]},
+        {name:"Lower divider",at:13.0},
+        {name:"Formal invitation paragraph",at:15.5}
+      ]},
+      { duration: 15, blocks: [
+        {name:"The Blessed Union heading",at:0.5},
+        {name:"Walking couple image animation",at:1.5},
+        {name:"Bride family details",at:5.0},
+        {name:"Weds emblem",at:6.5},
+        {name:"Groom family details",at:8.0},
+        {name:"Presence and blessings",at:10.0},
+        {name:"Celebration message",at:12.0}
+      ]},
+      { duration: 12, blocks: [
+        {name:"Save The Date",at:0.5},
+        {name:"Nikah Ceremony heading",at:2.0},
+        {name:"Seated couple image animation",at:3.5},
+        {name:"Nikah date",at:7.0},
+        {name:"Nikah time and venue",at:9.0}
+      ]},
+      { duration: 9, blocks: [
+        {name:"Celebration Feast heading",at:0.5},
+        {name:"Dinner Follows heading",at:2.0},
+        {name:"Dinner date",at:3.5},
+        {name:"Divider",at:4.5},
+        {name:"Dinner time and venue",at:6.5}
       ]},
       { duration: 11, blocks: [
-        {name:"The Blessed Union heading",at:0.3},
-        {name:"Walking couple image animation",at:0.9},
-        {name:"Bride family details",at:4.4},
-        {name:"Weds emblem",at:5.1},
-        {name:"Groom family details",at:5.8},
-        {name:"Presence and blessings",at:7.5},
-        {name:"Celebration message",at:8.8}
+        {name:"Sunnah Reception heading",at:0.5},
+        {name:"Dawat-e-Walima heading",at:2.0},
+        {name:"Reception couple image animation",at:4.0},
+        {name:"Walima date",at:6.0},
+        {name:"Walima time and venue",at:8.0}
       ]},
-      { duration: 10, blocks: [
-        {name:"Save The Date",at:0.3},
-        {name:"Nikah Ceremony heading",at:0.9},
-        {name:"Seated couple image animation",at:1.5},
-        {name:"Nikah date",at:5.0},
-        {name:"Nikah time and venue",at:6.3}
-      ]},
-      { duration: 6, blocks: [
-        {name:"Celebration Feast heading",at:0.2},
-        {name:"Dinner Follows heading",at:0.8},
-        {name:"Dinner date",at:1.5},
-        {name:"Divider",at:2.0},
-        {name:"Dinner time and venue",at:2.6}
-      ]},
-      { duration: 7, blocks: [
-        {name:"Sunnah Reception heading",at:0.2},
-        {name:"Dawat-e-Walima heading",at:0.8},
-        {name:"Reception couple image animation",at:1.3},
-        {name:"Walima date",at:3.6},
-        {name:"Walima time and venue",at:4.4}
-      ]},
-      { duration: 8, blocks: [
-        {name:"With Warm Regards",at:0.1},
-        {name:"Arabic JazakAllah",at:0.5},
-        {name:"JazakAllah Khair",at:1.0},
-        {name:"Upper divider",at:1.5},
-        {name:"Spacing 1",at:1.7},
-        {name:"Gifts and blessings note",at:2.1},
-        {name:"Lower divider",at:2.9},
-        {name:"Arabic closing Dua",at:3.5},
-        {name:"English closing Dua",at:4.5},
-        {name:"Spacing 2",at:5.1},
-        {name:"Compliments",at:5.6}
+      { duration: 13, blocks: [
+        {name:"With Warm Regards",at:0.5},
+        {name:"Arabic JazakAllah",at:1.5},
+        {name:"JazakAllah Khair",at:1.5},
+        {name:"Upper divider",at:2.5},
+        {name:"Spacing 1",at:2.5},
+        {name:"Gifts and blessings note",at:3.5},
+        {name:"Lower divider",at:5.5},
+        {name:"Arabic closing Dua",at:7.0},
+        {name:"English closing Dua",at:9.0},
+        {name:"Spacing 2",at:9.0},
+        {name:"Compliments",at:10.5}
       ]}
     ]
   };
@@ -107,6 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
     slips.forEach(slip => {
       slip.classList.remove("page-active","in-view","scene-active","cue-ready");
       slip.querySelectorAll(".sequence-block").forEach(el=>el.classList.remove("sequence-visible"));
+      slip.querySelectorAll(".ayah-part-visible").forEach(el=>el.classList.remove("ayah-part-visible"));
     });
     activeIndex=index;
     const slip=slips[index];
@@ -121,6 +122,14 @@ document.addEventListener("DOMContentLoaded", () => {
         block.classList.add("sequence-visible");
         if (block.classList.contains("couple-infographic")) slip.classList.add("scene-active");
       }, Math.max(0,entry.at)*1000));
+      if (entry.parts) entry.parts.forEach(part => {
+        const element = block.querySelector(part.selector);
+        if (!element) return;
+        pageTimers.push(setTimeout(() => {
+          if (activeIndex !== index) return;
+          element.classList.add("ayah-part-visible");
+        }, Math.max(0,part.at)*1000));
+      });
     });
     if (index < slips.length-1)
       pageTimers.push(setTimeout(() => setPage(index+1),schedule.duration*1000));
@@ -138,7 +147,27 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("resize",syncPermanentFrame);
   window.addEventListener("load",syncPermanentFrame);
   if(document.fonts)document.fonts.ready.then(syncPermanentFrame);
-  setTimeout(openInvitation,TIMING.cover*1000);
+  // Wait for one natural click or tap before starting the invitation.
+let invitationStarted = false;
+
+function startInvitationOnce() {
+  if (invitationStarted) return;
+  invitationStarted = true;
+
+  // Start the cover countdown only after the first interaction.
+  setTimeout(openInvitation, TIMING.cover * 1000);
+}
+
+document.addEventListener("pointerdown", startInvitationOnce, {
+  once: true
+});
+
+// Keyboard accessibility, without displaying a prompt.
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" || event.key === " ") {
+    startInvitationOnce();
+  }
+});
   const canvas =
     document.getElementById("shimmer-canvas");
 

@@ -591,6 +591,11 @@ body {
   margin-bottom: 0.35rem;
 }
 
+  /* Quran verse, translation, and citation reveal separately. */
+  .quran-ayah > .arabic-ayah,
+  .quran-ayah > .english-ayah,
+  .quran-ayah > cite { opacity: 0; transition: opacity 850ms ease; }
+  .quran-ayah > .ayah-part-visible { opacity: 1; }
 .quran-ayah cite {
   font-style: normal;
   font-size: 0.74rem;
@@ -1230,6 +1235,7 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .card-inner > .sequence-block { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .quran-ayah > .arabic-ayah, .quran-ayah > .english-ayah, .quran-ayah > cite { opacity: 1 !important; transition: none !important; }
   .slip[data-slip="5"] .couple-reception .bride-container { opacity: 1 !important; transform: none !important; animation: none !important; }
 }
 
