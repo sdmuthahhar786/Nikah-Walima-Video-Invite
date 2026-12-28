@@ -217,7 +217,7 @@ body {
 
 .cover-names .amp {
   font-family: 'Great Vibes', cursive;
-  font-size: 1.8rem;
+  font-size: 3rem;
   color: var(--rose-gold);
 }
 
@@ -1425,8 +1425,8 @@ body:has(.invitation-container.visible) .page-progress { visibility: visible; }
 
 /* R & J: soft date under the cover seal */
 .cover-date { display:flex;flex-direction:column;align-items:center;gap:2px;margin:-.75rem auto 1rem;color:var(--rose-gold-dark);font-family:'Cormorant Garamond',serif;line-height:1.1; }
-.cover-date span {font:500 .61rem 'Montserrat',sans-serif;letter-spacing:.23em;}
-.cover-date strong {font-size:1.28rem;font-weight:600;}
+.cover-date span {font:500 1rem 'Montserrat',sans-serif;letter-spacing:.23em;}
+.cover-date strong {font-size:2rem;font-weight:600;}
 /* Stationary, nearly invisible floral R & J impressions in the actual paper layer. */
 .rj-paper-watermarks {position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
 .rj-paper-mark {position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);background:url('assets/rj-floral-watermark.png') center/contain no-repeat;opacity:.04;transform:translate(-50%,-50%) rotate(var(--r));}
@@ -1443,3 +1443,47 @@ body:has(.invitation-container.visible) .page-progress { visibility: visible; }
 
 /* Remove only the empty space reserved for the deleted countdown. */
 .slip[data-slip="2"] .card-inner, .slip[data-slip="6"] .card-inner { padding-top: 0; }
+
+
+/* Royal cover only: lift the wax seal, then unfold the ivory gatefold. */
+.curtain-overlay { perspective: 1800px; isolation: isolate; }
+.curtain-panel {
+  width: 50%; border: 0; transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transition: transform 2.8s cubic-bezier(.38,.04,.18,1);
+}
+.curtain-left { transform-origin: left center; border-right: 0; box-shadow: none; }
+.curtain-right { transform-origin: right center; border-left: 0; box-shadow: none; }
+.curtain-overlay.opened .curtain-left { transform: rotateY(-106deg); }
+.curtain-overlay.opened .curtain-right { transform: rotateY(106deg); }
+.curtain-overlay.opened { transition: visibility 0s linear 3.1s; }
+.cover-centerpiece { pointer-events: none; }
+.seal-wrapper { z-index: 104; transform-origin: center; }
+.seal-wrapper::before {
+  content: ''; position: absolute; inset: 10%; border-radius: 50%; z-index: -1;
+  background: radial-gradient(circle,rgba(255,220,158,.85) 0%,rgba(233,162,117,.48) 42%,transparent 75%);
+  filter: blur(20px); opacity: 0; transform: scale(.65);
+}
+.curtain-overlay.unsealing .seal-wrapper { animation: slowSealLift 2.65s cubic-bezier(.32,.02,.18,1) forwards; }
+.curtain-overlay.unsealing .seal-wrapper::before { animation: slowSealGlow 2.65s ease-in-out forwards; }
+@keyframes slowSealGlow {
+  0%{opacity:0;transform:scale(.6)} 25%{opacity:.28;transform:scale(.85)}
+  52%{opacity:.72;transform:scale(1.13)} 76%{opacity:1;transform:scale(1.35)}
+  100%{opacity:0;transform:scale(1.6)}
+}
+@keyframes slowSealLift {
+  0%,24%{transform:translateY(0) scale(1);opacity:1}
+  48%{transform:translateY(-5px) scale(1.04);opacity:1}
+  70%{transform:translateY(-16px) scale(1.12) rotate(-2deg);opacity:1}
+  88%{transform:translateY(-35px) scale(1.1) rotate(2deg);opacity:.8}
+  100%{transform:translateY(-52px) scale(.9);opacity:0}
+}
+.curtain-overlay.unsealing .cover-centerpiece > :not(.seal-wrapper) {
+  transition: opacity 1.3s ease 1.5s; opacity: 0;
+}
+.curtain-overlay.opened .cover-centerpiece { opacity: 0; transition: opacity .5s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .curtain-panel { transition-duration: .01ms !important; }
+  .curtain-overlay.unsealing .seal-wrapper,
+  .curtain-overlay.unsealing .seal-wrapper::before { animation: none !important; }
+}

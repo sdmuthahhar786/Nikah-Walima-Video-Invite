@@ -136,14 +136,21 @@ document.addEventListener("DOMContentLoaded", () => {
     // Last page stays visible permanently; no replay or looping.
   }
   function openInvitation(){
-    syncPermanentFrame();
-    curtainOverlay.classList.add("opened");
-    invitationContainer.classList.add("visible");
-    invitationContainer.setAttribute("aria-hidden","false");
-    setPage(0);
-    // Preserve background audio without a visible toggle; browsers may reject unattended autoplay.
-    if(weddingAudio){ const p=weddingAudio.play(); if(p && p.catch)p.catch(()=>{}); }
-  }
+      syncPermanentFrame();
+      // The existing 3-second wait after the visitor's click has finished.
+      // Lift the wax seal, then open the royal gatefold.
+      curtainOverlay.classList.add("unsealing");
+      const sealDelay = reduceMotion.matches ? 0 : 2700;
+      setTimeout(() => {
+        // Prepare the first page underneath the doors as they begin opening.
+        invitationContainer.classList.add("visible");
+        invitationContainer.setAttribute("aria-hidden","false");
+        setPage(0);
+        curtainOverlay.classList.add("opened");
+        // Music timing is unchanged: start as the gatefold opens.
+        if(weddingAudio){ const p=weddingAudio.play(); if(p && p.catch)p.catch(() => {}); }
+      }, sealDelay);
+    }
   window.addEventListener("resize",syncPermanentFrame);
   window.addEventListener("load",syncPermanentFrame);
   if(document.fonts)document.fonts.ready.then(syncPermanentFrame);
@@ -420,6 +427,6 @@ document.addEventListener("keydown", (event) => {
 
     // Initial fit
     fitInvitationCards();
-    positionCountdown(false, false);
+
 
 });
